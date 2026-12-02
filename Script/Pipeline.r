@@ -1,19 +1,13 @@
 library(rMVP)
-
-print(full_path)
-getwd()
+library(ggplot2)
 
 # Step 1: Prepare the Data
 # Input file paths
-hmp_file <- "/Users/olivier_v/Desktop/Test_bioinfo/demo_gwas/geno.hmp.txt"
-vcf_file <- "/Users/olivier_v/Desktop/Test_bioinfo/demo_gwas/geno.vcf"
-pheno_file <- "/Users/olivier_v/Desktop/Test_bioinfo/demo_gwas/pheno.txt"
+hmp_file <- "./data/African_SNPs.hmp.txt"
+pheno_file <- "./data/Phenotype_African.txt"
 
 # Load phenotype data
-pheno <- read.table(pheno_file, header = TRUE)
-
-# Convert VCF to MVP format
-MVP.Data(fileVCF = vcf_file, filePhe = pheno_file, out = "mvp_vcf")
+pheno <- read.table(pheno_file, header = TRUE, sep = "\t")
 
 # OR Convert HapMap to MVP format
 MVP.Data(fileHMP = hmp_file, filePhe = pheno_file, out = "mvp_hmp")
@@ -22,9 +16,16 @@ MVP.Data(fileHMP = hmp_file, filePhe = pheno_file, out = "mvp_hmp")
 
 # Step 2: Perform GWAS
 # Load the prepared data
-genotype <- attach.big.matrix("mvp_vcf.geno.desc") # Change to "mvp_hmp.geno.desc" if using HapMap
-phenotype <- read.table("mvp_vcf.phe", header = TRUE)
-map <- read.table("mvp_vcf.geno.map", header = TRUE)
+genotype <- attach.big.matrix("mvp_hmp.geno.desc") # Change to "mvp_hmp.geno.desc" if using HapMap
+phenotype <- read.table("mvp_hmp.phe", header = TRUE)
+map <- read.table("mvp_hmp.geno.map", header = TRUE)
+
+#filtration of SNPs for MAF < 0.05 et donnée manquantes
+
+
+#PCA du nombre optimal de covariable avec une APC
+
+
 
 # Run a simple GWAS using the GLM model
 results <- MVP(
