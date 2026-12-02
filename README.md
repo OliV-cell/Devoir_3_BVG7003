@@ -73,8 +73,8 @@ setwd("chemin/vers/Devoir_3_BVG7003")
 
 Avant d'appeler `MVP.Data()`, deux points de formatage doivent être pris en compte pour ce jeu de données :
 
-1. **Harmonisation des identifiants d'échantillons** : dans `data/Phenotype_African.txt`, la majorité des noms de lignées débutent par le préfixe `TGx ` (ex. `TGx 1951-9F`), alors que `data/African_SNPs.hmp.txt` utilise les noms sans préfixe (`1951-9F`).
-   - Sans retrait de `^TGx `, seuls **18 individus** correspondent entre les deux fichiers.
+1. **Harmonisation des identifiants d'échantillons** : dans `data/Phenotype_African.txt`, la majorité des noms de lignées débutent par le préfixe `TGx` (ex. `TGx 1951-9F`), alors que `data/African_SNPs.hmp.txt` utilise les noms sans préfixe (`1951-9F`).
+   - Sans retrait de `^TGx`, seuls **18 individus** correspondent entre les deux fichiers.
    - Après nettoyage (`sub("^TGx\\s+", "", pheno$Sample)`), l'ensemble des **281 individus phénotypés** correspond au fichier HapMap.
 2. **Normalisation des en-têtes et lecture tabulée** : les colonnes `NDW/SDW ratio` et `NDW/RDW ratio` contiennent des espaces. Il est recommandé de nettoyer les noms de colonnes avec `make.names()` et de toujours lire `mvp_hmp.phe` et `mvp_hmp.geno.map` avec `sep = "\t"`.
 3. **Conversion au format `rMVP`** : `MVP.Data(fileHMP = hmp_file, filePhe = pheno_file, out = "mvp_hmp")` génère les fichiers indexés :
@@ -129,6 +129,6 @@ source("Script/Pipeline.r")
 | Symptôme / Erreur | Cause probable | Solution |
 | --- | --- | --- |
 | `cannot open file './data/Phenotype_African.txt': No such file or directory` | R n'est pas lancé depuis la racine du dépôt (`Devoir_3_BVG7003/`). | Vérifiez `getwd()` et placez-vous dans `Devoir_3_BVG7003/` (`setwd(...)` ou `cd Devoir_3_BVG7003`). |
-| Seulement `18 common individuals` détectés dans `MVP.Data()` | Préfixe `TGx ` présent dans `Phenotype_African.txt` mais absent dans `African_SNPs.hmp.txt`. | Nettoyez la colonne `Sample` avec `sub("^TGx\\s+", "", pheno$Sample)` avant `MVP.Data()`. |
+| Seulement `18 common individuals` détectés dans `MVP.Data()` | Préfixe `TGx` présent dans `Phenotype_African.txt` mais absent dans `African_SNPs.hmp.txt`. | Nettoyez la colonne `Sample` avec `sub("^TGx\\s+", "", pheno$Sample)` avant `MVP.Data()`. |
 | Erreur de lecture sur `mvp_hmp.phe` (`more columns than column names`) | Espaces dans `NDW/SDW ratio` et `NDW/RDW ratio` combinés à `read.table(..., header = TRUE)` sans `sep = "\t"`. | Normalisez les noms de colonnes avec `make.names()` et lisez avec `sep = "\t"`. |
 | `NA is not allowed in genotype` lors du calcul de parenté / ACP | Des génotypes manquants subsistent dans la `big.matrix`. | Activez `SNP.impute = "Major"` dans `MVP.Data()` ou exécutez `MVP.Data.impute()`. |
