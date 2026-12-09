@@ -1,1 +1,13 @@
+# macOS
 .DS_Store
+
+# R / RStudio
+.Rhistory
+.RData
+.Rproj.user/
+
+# Temporary rMVP outputs & logs
+*.log
+output/
+mvp_hmp.*
+mvp_test.*
