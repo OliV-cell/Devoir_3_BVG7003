@@ -16,7 +16,8 @@ Devoir_3_BVG7003/
 ├── README.md                                                     # Guide complet étape par étape et interprétation
 ├── .gitignore                                                    # Ignore les fichiers temporaires (output/, *.log, .DS_Store)
 ├── Script/
-│   └── Pipeline.r                                                # Script R complet (QC, ACP, GWAS GLM, annotation GFF3, graphiques)
+│   ├── Pipeline.r                                                # Script R complet (QC, ACP, GWAS GLM, annotation GFF3, graphiques)
+│   └── test_pipeline.r                                           # Script R identique préconfiguré sur les données de test (Chr 13)
 ├── data/
 │   ├── African_SNPs.hmp.txt                                      # Jeu complet : 78 453 SNPs, 298 individus, 20 chromosomes
 │   ├── Phenotype_African.txt                                     # Jeu complet : 281 lignées, 9 traits phénotypiques
@@ -30,7 +31,8 @@ Devoir_3_BVG7003/
     ├── Manhattan_SDWi.SDWf_GLM_annotated.png                     # Diagramme de Manhattan GLM annoté avec les gènes candidats
     ├── P.value.Rectangular-Manhattan.SDWi.SDWf_GLM.jpg           # Diagramme de Manhattan GLM généré par rMVP
     ├── P.value.QQplot.SDWi.SDWf_GLM.jpg                          # Diagramme QQ (GLM)
-    └── Significant_SNPs_SDWi.SDWf.txt                            # SNPs significatifs (< Bonferroni) annotés avec leurs gènes
+    ├── Significant_SNPs_SDWi.SDWf.txt                            # SNPs significatifs (< Bonferroni) annotés avec leurs gènes
+    └── test_run/                                                 # Sorties de référence générées par Script/test_pipeline.r (Chr 13)
 ```
 
 ### Données d'entrée et données de test
@@ -40,7 +42,7 @@ Devoir_3_BVG7003/
   - `data/Phenotype_African.txt` : tableau tabulé de **281 lignées** (`Sample`) et **9 traits** : `SDW`, `RDW`, `NDW/SDW ratio`, `NN`, `NDW`, `SDWi/SDWf`, `RDWi/RDWf`, `nNDW`, `NDW/RDW ratio`.
   - `data/glyma.Wm82.gnm1.ann1.DvBy.gene_models_main.gff3.gz` : annotations officielles des modèles de gènes du génome de référence *Glycine max* (`Wm82.a1.v1`) utilisées pour annoter automatiquement les SNPs significatifs.
 - **Données de test (`data/test_data/`)** :
-  - Sous-ensemble léger comprenant uniquement le **chromosome 13** (`4 155` SNPs, ~2,5 Mo) et le phénotype **`SDWi/SDWf`** (ratio de masse sèche aérienne inoculée sur fertilisée). Il permet de tester rapidement le pipeline en remplaçant `hmp_file` et `pheno_file` en haut de [`Script/Pipeline.r`](Script/Pipeline.r).
+  - Sous-ensemble léger comprenant uniquement le **chromosome 13** (`4 155` SNPs, ~2,5 Mo) et le phénotype **`SDWi/SDWf`** (ratio de masse sèche aérienne inoculée sur fertilisée). Il permet de valider rapidement l'ensemble du flux de travail en exécutant directement [`Script/test_pipeline.r`](Script/test_pipeline.r).
 
 ---
 
@@ -123,12 +125,11 @@ cd Devoir_3_BVG7003
 Rscript Script/Pipeline.r
 ```
 
-- **Test rapide sur les données de test (Chromosome 13)** : remplacez simplement les lignes 7–8 de [`Script/Pipeline.r`](Script/Pipeline.r) par :
-  ```r
-  hmp_file <- "./data/test_data/African_SNPs_chr13.hmp.txt"
-  pheno_file <- "./data/test_data/Phenotype_SDWi_SDWf_test.txt"
-  ```
-  puis lancez `Rscript Script/Pipeline.r`.
+- **Test rapide sur les données de test (Chromosome 13)** :
+
+```sh
+Rscript Script/test_pipeline.r
+```
 
 - **Exécution interactive dans RStudio** : vérifiez que votre répertoire de travail est bien la racine `Devoir_3_BVG7003/` (`getwd()` / `setwd(...)`), puis exécutez `source("Script/Pipeline.r")`.
 
@@ -190,6 +191,11 @@ Sur le jeu complet (`259` individus, `36 481` SNPs, seuil de Bonferroni $= 1{,}3
 | **`32628970`** | **13** | 32 628 970 | C / A | 0,120 | +0,334 | 0,059 | **$3{,}55 \times 10^{-8}$** |
 | **`43822280`** | **3** | 43 822 280 | C / T | 0,054 | +0,333 | 0,061 | **$1{,}23 \times 10^{-7}$** |
 | **`20778711`** | **13** | 20 778 711 | T / G | 0,073 | +0,277 | 0,054 | **$5{,}97 \times 10^{-7}$** |
+
+### Résultats du jeu de test (`results/test_run/`)
+
+L'exécution de [`Script/test_pipeline.r`](Script/test_pipeline.r) sur le chromosome 13 uniquement (`259` individus, `1 901` SNPs après filtre MAF ≥ 0,05, seuil de Bonferroni $= 2{,}63 \times 10^{-5}$, $\lambda_{\text{GC}} = 1{,}218$) reproduit l'ensemble du flux de travail en quelques secondes sans écraser les sorties principales.  
+Les graphiques de référence ([Manhattan annoté](results/test_run/Manhattan_SDWi.SDWf_GLM_test_annotated.png), [QQ-plot](results/test_run/P.value.QQplot.SDWi.SDWf_GLM_test.jpg)) et les 3 SNPs significatifs annotés (`Glyma13g29780`, `Glyma13g16924`, `Glyma13g16610` dans [`Significant_SNPs_SDWi.SDWf.txt`](results/test_run/Significant_SNPs_SDWi.SDWf.txt)) confirment la détection des loci majeurs du chromosome 13.
 
 ---
 
