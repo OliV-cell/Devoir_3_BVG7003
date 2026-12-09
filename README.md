@@ -2,7 +2,7 @@
 
 ## 1. Vue d'ensemble du projet et source des données
 
-Ce dépôt GitHub présente un guide complet et un pipeline **R** reproductible basé sur le package **`rMVP`** pour réaliser une étude d'association pangénomique (**GWAS**, *Genome-Wide Association Study*) sur la fixation symbiotique de l'azote chez le soya africain (*Glycine max*), de l'installation des outils jusqu'à l'annotation des gènes candidats et l'interprétation des résultats.
+Ce dépôt GitHub présente un guide complet et un pipeline **R** reproductible basé sur le package **`rMVP`** pour réaliser une étude d'association pangénomique (**GWAS**, *Genome-Wide Association Study*) chez le soya africain (*Glycine max*), de l'installation des outils jusqu'à l'interprétation des résultats.
 
 ### Source des données
 
@@ -40,7 +40,7 @@ Devoir_3_BVG7003/
   - `data/Phenotype_African.txt` : tableau tabulé de **281 lignées** (`Sample`) et **9 traits** : `SDW`, `RDW`, `NDW/SDW ratio`, `NN`, `NDW`, `SDWi/SDWf`, `RDWi/RDWf`, `nNDW`, `NDW/RDW ratio`.
   - `data/glyma.Wm82.gnm1.ann1.DvBy.gene_models_main.gff3.gz` : annotations officielles des modèles de gènes du génome de référence *Glycine max* (`Wm82.a1.v1`) utilisées pour annoter automatiquement les SNPs significatifs.
 - **Données de test (`data/test_data/`)** :
-  - Sous-ensemble léger comprenant uniquement le **chromosome 13** (`4 155` SNPs, ~2,5 Mo) et le phénotype **`SDWi/SDWf`** (ratio de biomasse aérienne sèche inoculée / fertilisée, directement lié à l'efficacité de la fixation symbiotique de l'azote). Il permet de tester rapidement le pipeline en remplaçant `hmp_file` et `pheno_file` en haut de [`Script/Pipeline.r`](Script/Pipeline.r).
+  - Sous-ensemble léger comprenant uniquement le **chromosome 13** (`4 155` SNPs, ~2,5 Mo) et le phénotype **`SDWi/SDWf`** (ratio de masse sèche aérienne inoculée sur fertilisée). Il permet de tester rapidement le pipeline en remplaçant `hmp_file` et `pheno_file` en haut de [`Script/Pipeline.r`](Script/Pipeline.r).
 
 ---
 
@@ -151,6 +151,14 @@ results <- MVP(
 
 Le script calcule ensuite le facteur d'inflation génomique ($\lambda_{\text{GC}}$), annote automatiquement chaque SNP significatif (`P.value < 0.05 / N_SNP`) avec le fichier GFF3 *Glycine max* Wm82.a1.v1, puis génère le QQ-plot, le diagramme de Manhattan standard (`MVP.Report()`) et le diagramme de Manhattan annoté (`ggplot2` + `ggrepel`).
 
+### Choix du modèle : pourquoi GLM plutôt que MLM ?
+
+Dans ce pipeline, nous avons retenu le modèle **GLM avec 5 PCs** plutôt que le modèle mixte **MLM** (PCs + matrice de parenté `K` en effet aléatoire) pour trois raisons :
+
+1. **Simplicité et reproductibilité pédagogique** : le modèle GLM corrigé par 5 composantes principales prend déjà en compte la structure de population majeure tout en gardant un script court, rapide et facile à reproduire étape par étape.
+2. **Compromis puissance statistique / conservatisme** : le modèle MLM est plus conservateur (il abaisse $\lambda_{\text{GC}}$ vers $\approx 0{,}96$, mais réduit légèrement la puissance de détection et fait passer un 3e locus sur le chromosome 13 juste sous le seuil strict de Bonferroni). Le GLM + 5 PCs conserve davantage de puissance pour détecter les signaux d'association.
+3. **Transparence et extensibilité** : la légère inflation résiduelle du GLM ($\lambda_{\text{GC}} \approx 1{,}23$) est documentée dans l'interprétation du QQ-plot (Section 6.2), et les utilisateurs souhaitant un contrôle plus strict de l'apparentement cryptique peuvent facilement passer au MLM en remplaçant `method = c("GLM"), nPC.GLM = 5` par `method = c("MLM"), K = K, nPC.MLM = 5` dans `MVP()`.
+
 ---
 
 ## 5. Résultats attendus
@@ -173,15 +181,15 @@ Les fichiers de sortie de référence sont stockés dans [`results/`](results/) 
 
 ![QQ plot GLM](results/P.value.QQplot.SDWi.SDWf_GLM.jpg)
 
-### SNPs significatifs et gènes candidats identifiés (`results/Significant_SNPs_SDWi.SDWf.txt`)
+### SNPs significatifs identifiés (`results/Significant_SNPs_SDWi.SDWf.txt`)
 
-Sur le jeu complet (`259` individus, `36 481` SNPs, seuil de Bonferroni $= 1{,}37 \times 10^{-6}$, soit $-\log_{10}(p) = 5{,}86$), **3 SNPs** dépassent le seuil de significativité et sont tous situés **à l'intérieur même** (`Distance_bp = 0`) d'un gène annoté du génome *Glycine max* Wm82.a1.v1 :
+Sur le jeu complet (`259` individus, `36 481` SNPs, seuil de Bonferroni $= 1{,}37 \times 10^{-6}$, soit $-\log_{10}(p) = 5{,}86$), **3 SNPs** dépassent le seuil de significativité (leurs annotations GFF3 et fonctions biologiques sont détaillées en Section 6.3) :
 
-| SNP | Chrom | Position (pb) | Allèles (A1/A2) | MAF | Effet | SE | *p*-value (GLM) | Gène candidat (`Distance = 0 pb`) | Annotation fonctionnelle (GFF3) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
-| **`32628970`** | **13** | 32 628 970 | C / A | 0,120 | +0,334 | 0,059 | **$3{,}55 \times 10^{-8}$** | **`Glyma13g29780`** | *U-box domain-containing protein 17-like* (ubiquitine ligase E3, RING/FYVE/PHD, Armadillo) |
-| **`43822280`** | **3** | 43 822 280 | C / T | 0,054 | +0,333 | 0,061 | **$1{,}23 \times 10^{-7}$** | **`Glyma03g37030`** | *Autophagy-related protein 18b isoform X1* (domaine WD40) |
-| **`20778711`** | **13** | 20 778 711 | T / G | 0,073 | +0,277 | 0,054 | **$5{,}97 \times 10^{-7}$** | **`Glyma13g16924`** | *Growth-regulating factor 5* (domaines WRC / QLQ, noyau) |
+| SNP | Chrom | Position (pb) | Allèles (A1/A2) | MAF | Effet | SE | *p*-value (GLM) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`32628970`** | **13** | 32 628 970 | C / A | 0,120 | +0,334 | 0,059 | **$3{,}55 \times 10^{-8}$** |
+| **`43822280`** | **3** | 43 822 280 | C / T | 0,054 | +0,333 | 0,061 | **$1{,}23 \times 10^{-7}$** |
+| **`20778711`** | **13** | 20 778 711 | T / G | 0,073 | +0,277 | 0,054 | **$5{,}97 \times 10^{-7}$** |
 
 ---
 
@@ -191,7 +199,7 @@ Sur le jeu complet (`259` individus, `36 481` SNPs, seuil de Bonferroni $= 1{,}3
 
 - **Lecture des axes** : chaque point représente un SNP positionné le long des 20 chromosomes du soya (axe horizontal), avec sa significativité statistique $-\log_{10}(p)$ sur l'axe vertical. Plus un point est élevé, plus la *p*-value est faible et l'association avec le ratio `SDWi/SDWf` est forte.
 - **Seuil de Bonferroni** : la ligne pointillée rouge correspond au seuil conservateur de Bonferroni ($\alpha / M = 0{,}05 / 36\,481 = 1{,}37 \times 10^{-6}$, soit $-\log_{10}(p) \approx 5{,}86$), qui contrôle le taux de faux positifs lié aux tests multiples.
-- **Loci détectés** : trois signaux dépassent nettement ce seuil sur les **chromosomes 13 (`32,63 Mb` et `20,78 Mb`)** et **3 (`43,82 Mb`)**. Leurs effets estimés positifs ($+0{,}28$ à $+0{,}33$) indiquent que l'allèle mineur est associé à un ratio `SDWi/SDWf` plus élevé, traduisant une meilleure accumulation de biomasse aérienne sous fixation symbiotique de l'azote par rapport à la fertilisation minérale.
+- **Loci détectés** : trois signaux dépassent nettement ce seuil sur les **chromosomes 13 (`32,63 Mb` et `20,78 Mb`)** et **3 (`43,82 Mb`)**, avec des effets estimés positifs ($+0{,}28$ à $+0{,}33$) sur le trait `SDWi/SDWf`.
 
 ### 6.2 Enseignements tirés du diagramme QQ (inflation génomique et correction des *p*-values)
 
@@ -201,7 +209,7 @@ Sur le jeu complet (`259` individus, `36 481` SNPs, seuil de Bonferroni $= 1{,}3
 
 ### 6.3 Relier les loci significatifs aux gènes candidats (Bonus)
 
-L'étape 4 de [`Script/Pipeline.r`](Script/Pipeline.r) relie directement chaque SNP significatif aux annotations du génome de référence *Glycine max* (`data/glyma.Wm82.gnm1.ann1.DvBy.gene_models_main.gff3.gz`) et identifie trois gènes candidats biologiquement cohérents avec la fixation symbiotique de l'azote et la croissance aérienne (`SDWi/SDWf`) :
+L'étape 4 de [`Script/Pipeline.r`](Script/Pipeline.r) relie directement chaque SNP significatif aux annotations du génome de référence *Glycine max* (`data/glyma.Wm82.gnm1.ann1.DvBy.gene_models_main.gff3.gz`) et identifie trois gènes candidats (tous situés à `Distance_bp = 0`, c'est-à-dire à l'intérieur même du gène annoté) biologiquement cohérents avec la fixation symbiotique de l'azote et la croissance aérienne (`SDWi/SDWf`) :
 
 1. **`Glyma13g29780` (Chr 13, SNP `32628970`, $p = 3{,}55 \times 10^{-8}$)** — *U-box domain-containing protein 17-like* : protéine à activité ubiquitine ligase E3 (domaines RING/FYVE/PHD et Armadillo). Les protéines U-box / ubiquitine ligases E3 jouent un rôle clé chez les légumineuses dans la régulation des récepteurs de signalisation symbiotique (facteurs Nod), l'infection par *Bradyrhizobium* et l'organogenèse des nodules.
 2. **`Glyma03g37030` (Chr 3, SNP `43822280`, $p = 1{,}23 \times 10^{-7}$)** — *Autophagy-related protein 18b isoform X1* : gène impliqué dans l'autophagie cellulaire, processus essentiel pour le recyclage et la remobilisation de l'azote vers les parties aériennes ainsi que pour l'homéostasie des nodules fixateurs d'azote.
