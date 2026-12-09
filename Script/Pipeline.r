@@ -2,8 +2,8 @@ library(rMVP)
 library(ggplot2)
 library(ggrepel)
 
-# Step 1: Prepare the Data
-# Input & output paths
+# Étape 1 : Préparation des données
+# Chemins d'entrée et de sortie
 hmp_file <- "./data/African_SNPs.hmp.txt"
 pheno_file <- "./data/Phenotype_African.txt"
 gff_file <- "./data/glyma.Wm82.gnm1.ann1.DvBy.gene_models_main.gff3.gz"
@@ -39,7 +39,7 @@ if (nrow(hmp_filtered) < nrow(hmp)) {
   hmp_filtered_file <- hmp_file
 }
 
-# Conversion HapMap vers format rMVP (imputation des données manquantes restantes)
+# Conversion HapMap vers le format rMVP (imputation des données manquantes restantes)
 MVP.Data(
   fileHMP = hmp_filtered_file,
   filePhe = pheno_clean_file,
@@ -48,7 +48,7 @@ MVP.Data(
   SNP.impute = "Major"
 )
 
-# Step 2: Load prepared data & choose covariates (PCA + Kinship)
+# Étape 2 : Chargement des données et choix des covariables (ACP + Kinship)
 genotype <- attach.big.matrix(file.path(out_dir, "mvp_hmp.geno.desc"))
 phenotype <- read.table(file.path(out_dir, "mvp_hmp.phe"), header = TRUE, sep = "\t")
 map <- read.table(file.path(out_dir, "mvp_hmp.geno.map"), header = TRUE, sep = "\t")
@@ -70,7 +70,7 @@ plot(
 abline(v = 5, col = "red", lty = 2)
 dev.off()
 
-# Step 3: Run GWAS (GLM, MAF >= 0.05)
+# Étape 3 : Exécution du GWAS (GLM, MAF >= 0,05)
 results <- MVP(
   phe = phenotype[, c("Taxa", trait)],
   geno = genotype,
@@ -102,7 +102,7 @@ p_valid <- combined_glm$P.value[!is.na(combined_glm$P.value) & combined_glm$P.va
 lambda_glm <- median(qchisq(1 - p_valid, df = 1)) / qchisq(0.5, df = 1)
 cat(sprintf("GLM : lambda_GC = %.3f | SNPs significatifs = %d\n", lambda_glm, nrow(sig_snps_glm)))
 
-# Step 4: Annotation des SNPs significatifs avec le GFF3 (Glycine max Wm82.a1.v1)
+# Étape 4 : Annotation des SNPs significatifs avec le GFF3 (Glycine max Wm82.a1.v1)
 gff <- read.delim(
   gzfile(gff_file),
   header = FALSE,
@@ -120,7 +120,7 @@ genes$Note <- ifelse(
   NA
 )
 
-# Associer chaque SNP significatif au gène qui le contient (distance = 0) ou le plus proche
+# Associer chaque SNP significatif au gène qui le contient (distance = 0) ou au plus proche
 if (nrow(sig_snps_glm) > 0) {
   annot_list <- lapply(seq_len(nrow(sig_snps_glm)), function(i) {
     chr_i <- sig_snps_glm$CHROM[i]
@@ -142,7 +142,7 @@ if (nrow(sig_snps_glm) > 0) {
 write.table(sig_snps_glm, file.path(results_dir, "Significant_SNPs_SDWi.SDWf.txt"),
             sep = "\t", row.names = FALSE, quote = FALSE)
 
-# Step 5: Visualisation (Manhattan annoté + QQ-plot GLM)
+# Étape 5 : Visualisation (Manhattan annoté + QQ-plot GLM)
 vis_glm <- combined_glm[, c("SNP", "CHROM", "POS", "P.value")]
 colnames(vis_glm) <- c("SNP", "Chromosome", "Position", "P.value")
 
@@ -158,7 +158,7 @@ MVP.Report(
   memo = "SDWi.SDWf_GLM"
 )
 
-# Manhattan plot ggplot2 + ggrepel avec les noms de gènes significatifs
+# Manhattan plot ggplot2 + ggrepel avec les noms des gènes significatifs
 manh_df <- combined_glm[, c("SNP", "CHROM", "POS", "P.value")]
 manh_df <- manh_df[!is.na(manh_df$P.value) & manh_df$P.value > 0, ]
 manh_df$CHROM <- as.integer(manh_df$CHROM)
