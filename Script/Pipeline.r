@@ -184,9 +184,9 @@ label_df <- merge(
 )
 
 p_manh <- ggplot(manh_df, aes(x = BPcum, y = neglog10P)) +
-  geom_point(aes(color = as.factor(CHROM %% 2)), alpha = 0.75, size = 1.0) +
-  scale_color_manual(values = c("0" = "#4197d8", "1" = "#413496"), guide = "none") +
-  geom_point(data = label_df, color = "#d60b6f", size = 2.6) +
+  geom_point(aes(color = as.factor(CHROM %% 2)), alpha = 0.8, size = 1.0) +
+  scale_color_manual(values = c("0" = "#fcbcbcff", "1" = "#fe0202ff"), guide = "none") +
+  geom_point(data = label_df, color = "#e00b76ff", size = 2.6) +
   geom_hline(yintercept = -log10(bonf), color = "red", linetype = "dashed", linewidth = 0.6) +
   geom_text_repel(
     data = label_df,
@@ -201,13 +201,15 @@ p_manh <- ggplot(manh_df, aes(x = BPcum, y = neglog10P)) +
   ) +
   scale_x_continuous(breaks = axis_df$center, labels = axis_df$CHROM, expand = c(0.01, 0.01)) +
   labs(
-    title = paste0("Manhattan plot GLM annoté (", trait, ")"),
+    title = paste0("Manhattan plot annoté (", trait, ")"),
     subtitle = sprintf("Seuil de Bonferroni (p < %.2e) | Gènes annotés via Wm82.a1.v1", bonf),
     x = "Chromosome",
     y = expression(-log[10](italic(p)))
   ) +
   theme_bw(base_size = 12) +
   theme(
+    plot.title = element_text(hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5),
     panel.grid.major.x = element_blank(),
     panel.grid.minor.x = element_blank()
   )
@@ -215,5 +217,5 @@ p_manh <- ggplot(manh_df, aes(x = BPcum, y = neglog10P)) +
 ggsave(
   file.path(results_dir, "Manhattan_SDWi.SDWf_GLM_annotated.png"),
   plot = p_manh,
-  width = 12, height = 5.5, dpi = 300
+  width = 9.5, height = 6, dpi = 800
 )
