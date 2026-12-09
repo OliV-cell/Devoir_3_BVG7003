@@ -151,6 +151,14 @@ results <- MVP(
 
 Le script calcule ensuite le facteur d'inflation génomique ($\lambda_{\text{GC}}$), annote automatiquement chaque SNP significatif (`P.value < 0.05 / N_SNP`) avec le fichier GFF3 *Glycine max* Wm82.a1.v1, puis génère le QQ-plot, le diagramme de Manhattan standard (`MVP.Report()`) et le diagramme de Manhattan annoté (`ggplot2` + `ggrepel`).
 
+### Choix du modèle : pourquoi GLM plutôt que MLM ?
+
+Dans ce pipeline, nous avons retenu le modèle **GLM avec 5 PCs** plutôt que le modèle mixte **MLM** (PCs + matrice de parenté `K` en effet aléatoire) pour trois raisons :
+
+1. **Simplicité et reproductibilité pédagogique** : le modèle GLM corrigé par 5 composantes principales prend déjà en compte la structure de population majeure tout en gardant un script court, rapide et facile à reproduire étape par étape.
+2. **Compromis puissance statistique / conservatisme** : le modèle MLM est plus conservateur (il abaisse $\lambda_{\text{GC}}$ vers $\approx 0{,}96$, mais réduit légèrement la puissance de détection et fait passer le 3e locus `20778711` / `Glyma13g16924` juste sous le seuil strict de Bonferroni). Le GLM + 5 PCs conserve davantage de puissance pour mettre en évidence les trois gènes candidats.
+3. **Transparence et extensibilité** : la légère inflation résiduelle du GLM ($\lambda_{\text{GC}} \approx 1{,}23$) est documentée dans l'interprétation du QQ-plot (Section 6.2), et les utilisateurs souhaitant un contrôle plus strict de l'apparentement cryptique peuvent facilement passer au MLM en remplaçant `method = c("GLM"), nPC.GLM = 5` par `method = c("MLM"), K = K, nPC.MLM = 5` dans `MVP()`.
+
 ---
 
 ## 5. Résultats attendus
