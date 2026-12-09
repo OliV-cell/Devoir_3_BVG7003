@@ -1,0 +1,4 @@
+SNP	CHROM	POS	A1	A2	MAF	Effect	SE	P.value	Gene	Distance_bp	Gene_Note
+20530563	13	20530563	A	C	0.0849420849420849	0.221740618888516	0.0504393488414155	1.6253773139037e-05	Glyma13g16610	0	glyoxalase/bleomycin resistance protein/dioxygenase; IPR025870 (Glyoxalase-like domain)
+20778711	13	20778711	T	G	0.0733590733590734	0.281068326170544	0.0529320759250029	2.40767083741645e-07	Glyma13g16924	0	growth-regulating factor 5; IPR014977 (WRC), IPR014978 (Glutamine-Leucine-Glutamine, QLQ); GO:0005524 (ATP binding), GO:0005634 (nucleus)
+32628970	13	32628970	C	A	0.11969111969112	0.290851706004341	0.0544358018571411	2.04474517662805e-07	Glyma13g29780	0	U-box domain-containing protein 17-like [Glycine max]; IPR013083 (Zinc finger, RING/FYVE/PHD-type), IPR016024 (Armadillo-type fold); GO:0000151 (ubiquitin ligase complex), GO:0004842 (ubiquitin-protein ligase activity), GO:0005488 (binding), GO:0005515 (protein binding), GO:0016567 (protein ubiquitination)
